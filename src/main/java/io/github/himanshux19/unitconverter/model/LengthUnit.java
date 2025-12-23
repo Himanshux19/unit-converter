@@ -18,14 +18,17 @@ public enum LengthUnit implements Unit {
         this.symbol = symbol;
     }
 
+    @Override
     public String getName() {
         return this.fullName;
     }
 
+    @Override
     public String getSymbol() {
         return this.getSymbol();
     }
 
+    @Override
     public UnitType getUnitType() {
         return UnitType.LENGTH;
     }
