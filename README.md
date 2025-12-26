@@ -1,4 +1,58 @@
-# Problem Statement
+## 🔁 Unit Converter (Java) — *Under Development*
 
+### 📌 Overview
 
-***This project involves building a comprehensive Unit Converter application using Java. It will serve as a practical utility capable of converting between various measurement units, including length (meters, kilometers, miles, feet, etc.), weight (kilograms, grams, pounds, ounces, etc.), and temperature (Celsius, Fahrenheit, Kelvin). A key feature is the integration of a real-time currency conversion capability, which will fetch up-to-date exchange rates from a public external API. The application will feature a user interface, either text-based in the console or a simple graphical user interface (GUI) using Java Swing or JavaFX, allowing users to select unit categories, input values, choose source and target units, and view the conversion results. Robust error handling will be implemented to manage invalid user inputs (e.g., non-numeric values, unrecognized units) and potential issues during API communication (e.g., network errors, unavailable service). As an enhancement and to increase its utility, the application will also allow users to define and save their own custom unit conversions. This project is designed to be a solid portfolio piece, demonstrating core Java programming skills, object-oriented design, data handling, API integration, and error management. Potential future enhancements could include saving conversion history, supporting favorite conversions, or expanding the range of supported unit categories.***
+**Unit Converter** is a Java-based application designed to convert values across multiple measurement categories, including **length, weight, temperature**, and **currency**. The project aims to provide an accurate, user-friendly utility while showcasing core Java concepts such as object-oriented design, data handling, and API integration.
+
+The project is currently **in progress**, with core conversion logic under development and planned enhancements underway.
+
+---
+
+### ✨ Planned Features
+
+* 📏 **Length Conversion** (meters, kilometers, miles, feet, etc.)
+* ⚖️ **Weight Conversion** (kilograms, grams, pounds, ounces, etc.)
+* 🌡️ **Temperature Conversion** (Celsius, Fahrenheit, Kelvin)
+* 💱 **Real-time Currency Conversion** using a public exchange-rate API
+* 🖥️ **User Interface**
+
+  * Console-based (initial phase)
+  * GUI support using **Swing / JavaFX** (planned)
+* 🛠️ **Custom Unit Definitions** (user-defined conversions)
+* ⚠️ **Robust Error Handling** for invalid input and API failures
+
+---
+
+### 🧠 Expected Learnings
+
+* Java **Data Structures** (Maps, Enums)
+* Precision handling with **BigDecimal**
+* Making **HTTP requests** in Java
+* **JSON parsing** (Jackson / Gson)
+* Exception handling & validation
+* Optional: GUI development with Swing / JavaFX
+
+---
+
+### 🚧 Project Status
+
+> 🟡 **Under Development**
+> Core conversion modules are being implemented.
+> Currency API integration and UI improvements are planned next.
+
+---
+
+### 🔮 Future Enhancements
+
+* Conversion history
+* Favorite conversions
+* Additional unit categories
+* Improved GUI and UX
+
+---
+
+### 📚 Tech Stack
+
+* **Language:** Java
+* **Libraries (Planned):** Gson / Jackson, HttpClient
+* **UI:** Console (initial), Swing/JavaFX (later)
