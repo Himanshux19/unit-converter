@@ -1,6 +1,6 @@
 package io.github.himanshux19.unitconverter.exception;
 
-public class ConversionException extends Throwable {
+public class ConversionException extends Exception {
 
     public ConversionException(String message) {
         super(message);
