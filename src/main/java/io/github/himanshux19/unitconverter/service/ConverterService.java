@@ -7,6 +7,7 @@ import io.github.himanshux19.unitconverter.model.UnitType;
 import io.github.himanshux19.unitconverter.exception.ConversionException;
 import java.math.BigDecimal;
 import java.math.MathContext;
+import java.math.RoundingMode;
 
 public class ConverterService {
 
@@ -61,6 +62,24 @@ public class ConverterService {
                 throw new ConversionException("Cannot convert Currency to a fixed base unit using this method.");
             default:
                 throw new ConversionException("Unsupported unit type for base conversion: " + sourceType);
+        }
+    }
+
+    private BigDecimal convertFromBaseUnit(BigDecimal valueInBase, Unit targetUnit) throws ConversionException {
+        UnitType targetType = targetUnit.getUnitType();
+
+        switch (targetType) {
+            case LENGTH:
+                LengthUnit targetLengthUnit = (LengthUnit) targetUnit;
+                return valueInBase.divide(targetLengthUnit.getFactorToMeter(), DEFAULT_MATH_CONTEXT);
+            case WEIGHT:
+                throw new UnsupportedOperationException("Weight conversion from base unit not yet implemented.");
+            case TEMPERATURE:
+                throw new UnsupportedOperationException("Temperature conversion from base unit not yet implemented.");
+            case CURRENCY:
+                throw new ConversionException("Cannot convert Currency from a fixed base unit using this method.");
+            default:
+                throw new ConversionException("Unsupported unit type for conversion from base: " + targetType);
         }
     }
 }
