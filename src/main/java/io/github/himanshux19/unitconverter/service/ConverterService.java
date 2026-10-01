@@ -4,6 +4,7 @@ import io.github.himanshux19.unitconverter.model.LengthUnit;
 import io.github.himanshux19.unitconverter.model.Measurement;
 import io.github.himanshux19.unitconverter.model.Unit;
 import io.github.himanshux19.unitconverter.model.UnitType;
+import io.github.himanshux19.unitconverter.model.WeightUnit;
 import io.github.himanshux19.unitconverter.exception.ConversionException;
 import java.math.BigDecimal;
 import java.math.MathContext;
@@ -39,7 +40,7 @@ public class ConverterService {
 
         BigDecimal valueInBaseUnit = convertToBaseUnit(input);
         System.out.println("Warning: 'convertFromBaseUnit' logic not yet implemented!");
-        BigDecimal finalValue = valueInBaseUnit;
+        BigDecimal finalValue = convertFromBaseUnit(valueInBaseUnit, targetUnit);
         return new Measurement(finalValue, targetUnit);
     }
 
@@ -53,8 +54,8 @@ public class ConverterService {
                 LengthUnit lengthUnit = (LengthUnit) sourceUnit;
                 return value.multiply(lengthUnit.getFactorToMeter());
             case WEIGHT:
-                System.out.println("DEBUG: Reached convertToBaseUnit for WEIGHT (Not Implemented)");
-                throw new UnsupportedOperationException("Weight conversion to base unit not yet implemented.");
+                WeightUnit weightUnit = (WeightUnit) sourceUnit;
+                return value.multiply(weightUnit.getFactorToKilogram());
             case TEMPERATURE:
                 System.out.println("DEBUG: Reached convertToBaseUnit for TEMPERATURE (Not Implemented)");
                 throw new UnsupportedOperationException("Temperature conversion to base unit not yet implemented.");
@@ -73,7 +74,9 @@ public class ConverterService {
                 LengthUnit targetLengthUnit = (LengthUnit) targetUnit;
                 return valueInBase.divide(targetLengthUnit.getFactorToMeter(), DEFAULT_MATH_CONTEXT);
             case WEIGHT:
-                throw new UnsupportedOperationException("Weight conversion from base unit not yet implemented.");
+                WeightUnit targetWeightUnit = (WeightUnit) targetUnit;
+                BigDecimal factorToKilogram = targetWeightUnit.getFactorToKilogram();
+                return valueInBase.divide(factorToKilogram, DEFAULT_MATH_CONTEXT);
             case TEMPERATURE:
                 throw new UnsupportedOperationException("Temperature conversion from base unit not yet implemented.");
             case CURRENCY:
