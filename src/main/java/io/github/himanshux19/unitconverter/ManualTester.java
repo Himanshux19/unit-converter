@@ -5,6 +5,7 @@ import io.github.himanshux19.unitconverter.model.LengthUnit;
 import io.github.himanshux19.unitconverter.model.Measurement;
 import io.github.himanshux19.unitconverter.model.Unit;
 import io.github.himanshux19.unitconverter.service.ConverterService;
+import io.github.himanshux19.unitconverter.model.WeightUnit;
 
 import java.math.BigDecimal;
 
@@ -22,6 +23,16 @@ public class ManualTester {
         testConversion(converter, "10000", LengthUnit.MILLIMETER, LengthUnit.YARD, "10.936132");
         testConversion(converter, "1", LengthUnit.CENTIMETER, LengthUnit.MILE, "0.0000062137");
         System.out.println("\n--- Length Conversion Tests Complete ---");
+
+        System.out.println("\n--- Starting Weight Conversion Tests ---");
+        testConversion(converter, "1", WeightUnit.KILOGRAM, WeightUnit.POUND, "2.20462");
+        testConversion(converter, "1", WeightUnit.OUNCE, WeightUnit.GRAM, "28.3495");
+        testConversion(converter, "1000", WeightUnit.GRAM, WeightUnit.KILOGRAM, "1.0");
+        testConversion(converter, "5", WeightUnit.POUND, WeightUnit.KILOGRAM, "2.26796");
+        testConversion(converter, "0.05", WeightUnit.KILOGRAM, WeightUnit.MILLIGRAM, "50000");
+        testConversion(converter, "10000", WeightUnit.MILLIGRAM, WeightUnit.OUNCE, "0.352739");
+        testConversion(converter, "150.5", WeightUnit.POUND, WeightUnit.POUND, "150.5");
+        System.out.println("\n--- Weight Conversion Tests Complete ---");
     }
 
     private static void testConversion(ConverterService converter, String valueStr, Unit sourceUnit, Unit targetUnit,
