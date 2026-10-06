@@ -2,6 +2,7 @@ package io.github.himanshux19.unitconverter.service;
 
 import io.github.himanshux19.unitconverter.model.LengthUnit;
 import io.github.himanshux19.unitconverter.model.Measurement;
+import io.github.himanshux19.unitconverter.model.TemperatureUnit;
 import io.github.himanshux19.unitconverter.model.Unit;
 import io.github.himanshux19.unitconverter.model.UnitType;
 import io.github.himanshux19.unitconverter.model.WeightUnit;
@@ -13,6 +14,11 @@ import java.math.RoundingMode;
 public class ConverterService {
 
     private static final MathContext DEFAULT_MATH_CONTEXT = MathContext.DECIMAL64;
+
+    private static final BigDecimal KELVIN_OFFSET_FROM_CELSIUS = new BigDecimal("273.15");
+    private static final BigDecimal FAHRENHEIT_OFFSET = new BigDecimal("32");
+    private static final BigDecimal FIVE = new BigDecimal("5");
+    private static final BigDecimal NINE = new BigDecimal("9");
 
     public ConverterService() {
     }
@@ -57,8 +63,20 @@ public class ConverterService {
                 WeightUnit weightUnit = (WeightUnit) sourceUnit;
                 return value.multiply(weightUnit.getFactorToKilogram());
             case TEMPERATURE:
-                System.out.println("DEBUG: Reached convertToBaseUnit for TEMPERATURE (Not Implemented)");
-                throw new UnsupportedOperationException("Temperature conversion to base unit not yet implemented.");
+                TemperatureUnit tempUnit = (TemperatureUnit) sourceUnit;
+                switch (tempUnit) {
+                    case CELSIUS:
+                        return value.add(KELVIN_OFFSET_FROM_CELSIUS);
+                    case FAHRENHEIT:
+                        BigDecimal tempValue = value.subtract(FAHRENHEIT_OFFSET);
+                        tempValue = tempValue.multiply(FIVE);
+                        tempValue = tempValue.divide(NINE, DEFAULT_MATH_CONTEXT);
+                        return tempValue.add(KELVIN_OFFSET_FROM_CELSIUS);
+                    case KELVIN:
+                        return value;
+                    default:
+                        throw new ConversionException("Unknown temperature unit encountered: " + tempUnit);
+                }
             case CURRENCY:
                 throw new ConversionException("Cannot convert Currency to a fixed base unit using this method.");
             default:
