@@ -96,7 +96,20 @@ public class ConverterService {
                 BigDecimal factorToKilogram = targetWeightUnit.getFactorToKilogram();
                 return valueInBase.divide(factorToKilogram, DEFAULT_MATH_CONTEXT);
             case TEMPERATURE:
-                throw new UnsupportedOperationException("Temperature conversion from base unit not yet implemented.");
+                TemperatureUnit targetTempUnit = (TemperatureUnit) targetUnit;
+                switch (targetTempUnit) {
+                    case CELSIUS:
+                        return valueInBase.subtract(KELVIN_OFFSET_FROM_CELSIUS);
+                    case FAHRENHEIT:
+                        BigDecimal tempValue = valueInBase.subtract(KELVIN_OFFSET_FROM_CELSIUS);
+                        tempValue = tempValue.multiply(NINE);
+                        tempValue = tempValue.divide(FIVE, DEFAULT_MATH_CONTEXT);
+                        return tempValue.add(FAHRENHEIT_OFFSET);
+                    case KELVIN:
+                        return valueInBase;
+                    default:
+                        throw new ConversionException("Unknown target temperature unit encountered: " + targetTempUnit);
+                }
             case CURRENCY:
                 throw new ConversionException("Cannot convert Currency from a fixed base unit using this method.");
             default:
