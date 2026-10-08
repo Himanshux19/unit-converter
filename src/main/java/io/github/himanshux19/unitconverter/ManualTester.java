@@ -6,6 +6,7 @@ import io.github.himanshux19.unitconverter.model.Measurement;
 import io.github.himanshux19.unitconverter.model.Unit;
 import io.github.himanshux19.unitconverter.service.ConverterService;
 import io.github.himanshux19.unitconverter.model.WeightUnit;
+import io.github.himanshux19.unitconverter.model.TemperatureUnit;
 
 import java.math.BigDecimal;
 
@@ -33,6 +34,20 @@ public class ManualTester {
         testConversion(converter, "10000", WeightUnit.MILLIGRAM, WeightUnit.OUNCE, "0.352739");
         testConversion(converter, "150.5", WeightUnit.POUND, WeightUnit.POUND, "150.5");
         System.out.println("\n--- Weight Conversion Tests Complete ---");
+
+        System.out.println("\n--- Starting Temperature Conversion Tests ---");
+        testConversion(converter, "0", TemperatureUnit.CELSIUS, TemperatureUnit.FAHRENHEIT, "32");
+        testConversion(converter, "100", TemperatureUnit.CELSIUS, TemperatureUnit.KELVIN, "373.15");
+        testConversion(converter, "32", TemperatureUnit.FAHRENHEIT, TemperatureUnit.CELSIUS, "0");
+        testConversion(converter, "98.6", TemperatureUnit.FAHRENHEIT, TemperatureUnit.CELSIUS, "37");
+        testConversion(converter, "212", TemperatureUnit.FAHRENHEIT, TemperatureUnit.KELVIN, "373.15");
+        testConversion(converter, "0", TemperatureUnit.KELVIN, TemperatureUnit.CELSIUS, "-273.15");
+        testConversion(converter, "0", TemperatureUnit.KELVIN, TemperatureUnit.FAHRENHEIT, "-459.67");
+        testConversion(converter, "20", TemperatureUnit.CELSIUS, TemperatureUnit.FAHRENHEIT, "68");
+        testConversion(converter, "68", TemperatureUnit.FAHRENHEIT, TemperatureUnit.KELVIN, "293.15");
+        testConversion(converter, "300", TemperatureUnit.KELVIN, TemperatureUnit.KELVIN, "300");
+        testConversion(converter, "-40", TemperatureUnit.CELSIUS, TemperatureUnit.FAHRENHEIT, "-40");
+        System.out.println("\n--- Temperature Conversion Tests Complete ---");
     }
 
     private static void testConversion(ConverterService converter, String valueStr, Unit sourceUnit, Unit targetUnit,
