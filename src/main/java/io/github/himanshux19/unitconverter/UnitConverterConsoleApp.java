@@ -17,6 +17,25 @@ public class UnitConverterConsoleApp {
                 for (int i = 0; i < categories.length; i++) {
                     System.out.printf("%d. %s%n", i + 1, categories[i].name());
                 }
+                UnitType selectedCategory = null;
+                int categoryChoice = -1;
+                System.out.printf("Enter category choice (1-%d): ", categories.length);
+                String inputLine = scanner.nextLine();
+                try {
+                    categoryChoice = Integer.parseInt(inputLine.trim());
+                    if (categoryChoice < 1 || categoryChoice > categories.length) {
+                        System.out.println(
+                                "Error: Invalid choice number. Must be between 1 and " + categories.length + ".");
+                        continue;
+                    }
+                    selectedCategory = categories[categoryChoice - 1];
+                    System.out.println("Selected category: " + selectedCategory.name());
+                } catch (NumberFormatException e) {
+                    System.out.println("Error: Invalid input. Please enter a number.");
+                    continue;
+                }
+                System.out.println("\n<<< Placeholder for entering value and selecting units for "
+                        + selectedCategory.name() + " >>>");
                 System.out.println("\n<<< Placeholder for category selection and conversion steps >>>");
                 System.out.print("\nPerform another conversion? (yes/no): ");
                 String userChoice = scanner.nextLine();
