@@ -2,6 +2,8 @@ package io.github.himanshux19.unitconverter;
 
 import io.github.himanshux19.unitconverter.model.UnitType;
 import io.github.himanshux19.unitconverter.service.ConverterService;
+
+import java.math.BigDecimal;
 import java.util.Scanner;
 
 public class UnitConverterConsoleApp {
@@ -34,9 +36,17 @@ public class UnitConverterConsoleApp {
                     System.out.println("Error: Invalid input. Please enter a number.");
                     continue;
                 }
-                System.out.println("\n<<< Placeholder for entering value and selecting units for "
-                        + selectedCategory.name() + " >>>");
-                System.out.println("\n<<< Placeholder for category selection and conversion steps >>>");
+                BigDecimal valueToConvert = null;
+                System.out.print("Enter the value to convert: ");
+                String valueInputLine = scanner.nextLine();
+                try {
+                    valueToConvert = new BigDecimal(valueInputLine.trim());
+                } catch (NumberFormatException e) {
+                    System.out.println("Error: Invalid input. Please enter a valid number (e.g., 100, 1.5, -20.0).");
+                    continue;
+                }
+                System.out.println("\n<<< Placeholder for selecting units for " + selectedCategory.name()
+                        + " with value " + valueToConvert.toPlainString() + " >>>");
                 System.out.print("\nPerform another conversion? (yes/no): ");
                 String userChoice = scanner.nextLine();
                 String normalizedChoice = userChoice.trim().toLowerCase();
