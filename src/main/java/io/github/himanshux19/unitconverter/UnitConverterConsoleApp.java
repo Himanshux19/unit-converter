@@ -1,6 +1,10 @@
 package io.github.himanshux19.unitconverter;
 
+import io.github.himanshux19.unitconverter.model.LengthUnit;
+import io.github.himanshux19.unitconverter.model.TemperatureUnit;
+import io.github.himanshux19.unitconverter.model.Unit;
 import io.github.himanshux19.unitconverter.model.UnitType;
+import io.github.himanshux19.unitconverter.model.WeightUnit;
 import io.github.himanshux19.unitconverter.service.ConverterService;
 
 import java.math.BigDecimal;
@@ -44,6 +48,35 @@ public class UnitConverterConsoleApp {
                 } catch (NumberFormatException e) {
                     System.out.println("Error: Invalid input. Please enter a valid number (e.g., 100, 1.5, -20.0).");
                     continue;
+                }
+                System.out.println("\nAvailable units for " + selectedCategory.name() + ":");
+                Unit[] availableUnits = null;
+                switch (selectedCategory) {
+                    case LENGTH:
+                        availableUnits = LengthUnit.values();
+                        break;
+                    case WEIGHT:
+                        availableUnits = WeightUnit.values();
+                        break;
+                    case TEMPERATURE:
+                        availableUnits = TemperatureUnit.values();
+                        break;
+                    case CURRENCY:
+                        System.out.println(
+                                "Error: Currency units are handled dynamically via API and are not listed here yet.");
+                        continue;
+                    default:
+                        System.out.println(
+                                "Error: The selected category is currently not supported or has no defined units.");
+                        continue;
+                }
+                if (availableUnits == null || availableUnits.length == 0) {
+                    System.out.println("Error: Could not retrieve units for the selected category.");
+                    continue;
+                }
+                for (int i = 0; i < availableUnits.length; i++) {
+                    Unit currentUnit = availableUnits[i];
+                    System.out.printf("%d. %s (%s)%n", i + 1, currentUnit.getName(), currentUnit.getSymbol());
                 }
                 System.out.println("\n<<< Placeholder for selecting units for " + selectedCategory.name()
                         + " with value " + valueToConvert.toPlainString() + " >>>");
