@@ -78,6 +78,23 @@ public class UnitConverterConsoleApp {
                     Unit currentUnit = availableUnits[i];
                     System.out.printf("%d. %s (%s)%n", i + 1, currentUnit.getName(), currentUnit.getSymbol());
                 }
+                Unit sourceUnit = null;
+                System.out.printf("Select source unit number (1-%d): ", availableUnits.length);
+                String sourceUnitInputLine = scanner.nextLine();
+                try {
+                    int sourceChoice = Integer.parseInt(sourceUnitInputLine.trim());
+                    if (sourceChoice < 1 || sourceChoice > availableUnits.length) {
+                        System.out.println("Error: Invalid source unit number. Must be between 1 and "
+                                + availableUnits.length + ".");
+                        continue;
+                    }
+                    sourceUnit = availableUnits[sourceChoice - 1];
+                    System.out.println(
+                            "Selected source unit: " + sourceUnit.getName() + " (" + sourceUnit.getSymbol() + ")");
+                } catch (NumberFormatException e) {
+                    System.out.println("Error: Invalid input. Please enter a number for the source unit.");
+                    continue;
+                }
                 System.out.println("\n<<< Placeholder for selecting units for " + selectedCategory.name()
                         + " with value " + valueToConvert.toPlainString() + " >>>");
                 System.out.print("\nPerform another conversion? (yes/no): ");
