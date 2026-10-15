@@ -95,8 +95,24 @@ public class UnitConverterConsoleApp {
                     System.out.println("Error: Invalid input. Please enter a number for the source unit.");
                     continue;
                 }
-                System.out.println("\n<<< Placeholder for selecting units for " + selectedCategory.name()
-                        + " with value " + valueToConvert.toPlainString() + " >>>");
+                Unit targetUnit = null;
+                System.out.printf("Select target unit number (1-%d): ", availableUnits.length);
+                String targetUnitInputLine = scanner.nextLine();
+                try {
+                    int targetChoice = Integer.parseInt(targetUnitInputLine.trim());
+                    if (targetChoice < 1 || targetChoice > availableUnits.length) {
+                        System.out.println("Error: Invalid target unit number. Must be between 1 and "
+                                + availableUnits.length + ".");
+                        continue;
+                    }
+                    targetUnit = availableUnits[targetChoice - 1];
+                    System.out.println(
+                            "Selected target unit: " + targetUnit.getName() + " (" + targetUnit.getSymbol() + ")");
+                } catch (NumberFormatException e) {
+                    System.out.println("Error: Invalid input. Please enter a number for the target unit.");
+                    continue;
+                }
+                System.out.println("<<< Ready to perform conversion... >>>");
                 System.out.print("\nPerform another conversion? (yes/no): ");
                 String userChoice = scanner.nextLine();
                 String normalizedChoice = userChoice.trim().toLowerCase();
