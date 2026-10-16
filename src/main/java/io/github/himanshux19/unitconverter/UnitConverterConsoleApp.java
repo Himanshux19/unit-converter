@@ -113,6 +113,7 @@ public class UnitConverterConsoleApp {
                     continue;
                 }
                 System.out.println("<<< Ready to perform conversion... >>>");
+                System.out.println("   (Next: Call ConverterService.convert and display result/error)");
                 System.out.print("\nPerform another conversion? (yes/no): ");
                 String userChoice = scanner.nextLine();
                 String normalizedChoice = userChoice.trim().toLowerCase();
