@@ -1,6 +1,8 @@
 package io.github.himanshux19.unitconverter;
 
+import io.github.himanshux19.unitconverter.exception.ConversionException;
 import io.github.himanshux19.unitconverter.model.LengthUnit;
+import io.github.himanshux19.unitconverter.model.Measurement;
 import io.github.himanshux19.unitconverter.model.TemperatureUnit;
 import io.github.himanshux19.unitconverter.model.Unit;
 import io.github.himanshux19.unitconverter.model.UnitType;
@@ -112,8 +114,36 @@ public class UnitConverterConsoleApp {
                     System.out.println("Error: Invalid input. Please enter a number for the target unit.");
                     continue;
                 }
-                System.out.println("<<< Ready to perform conversion... >>>");
-                System.out.println("   (Next: Call ConverterService.convert and display result/error)");
+                Measurement conversionResult = null;
+                String errorMessage = null;
+                try {
+                    Measurement inputMeasurement = new Measurement(valueToConvert, sourceUnit);
+                    conversionResult = converterService.convert(inputMeasurement, targetUnit);
+                } catch (ConversionException e) {
+                    errorMessage = e.getMessage();
+                } catch (Exception e) {
+                    System.err.println("An unexpected error occurred during conversion: " + e.getMessage());
+                    errorMessage = "An unexpected error occurred. Please check logs or try again.";
+                }
+                System.out.println("\n<<< Placeholder for displaying result or error message >>>");
+                if (conversionResult != null) {
+                    System.out.println("   (Success! Result to display: " + conversionResult.getValue().toPlainString()
+                            + " " + conversionResult.getUnit().getSymbol() + ")");
+                } else if (errorMessage != null) {
+                    System.out.println("   (Error! Message to display: " + errorMessage + ")");
+                }
+                System.out.println();
+                if (conversionResult != null) {
+                    System.out.printf("✅ Result: %s %s = %s %s%n",
+                            valueToConvert.toPlainString(),
+                            sourceUnit.getSymbol(),
+                            conversionResult.getValue().toPlainString(),
+                            conversionResult.getUnit().getSymbol());
+                } else if (errorMessage != null) {
+                    System.out.println("❌ Error: " + errorMessage);
+                } else {
+                    System.out.println("🤔 Status unclear: No result or error message was generated.");
+                }
                 System.out.print("\nPerform another conversion? (yes/no): ");
                 String userChoice = scanner.nextLine();
                 String normalizedChoice = userChoice.trim().toLowerCase();
