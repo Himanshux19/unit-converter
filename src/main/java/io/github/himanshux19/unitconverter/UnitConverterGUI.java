@@ -19,7 +19,6 @@ public class UnitConverterGUI {
     private JComboBox<Unit> toUnitCombo;
     private JButton convertButton;
     private JLabel resultLabel;
-
     private final ConverterService converterService;
 
     public UnitConverterGUI() {
@@ -35,57 +34,37 @@ public class UnitConverterGUI {
         JLabel fromUnitLabel = new JLabel("From Unit:");
         JLabel toUnitLabel = new JLabel("To Unit:");
         valueField = new JTextField(15);
-        convertButton = new JButton("Convert");
         resultLabel = new JLabel(" ");
         resultLabel.setHorizontalAlignment(JLabel.CENTER);
         resultLabel.setBorder(new EmptyBorder(10, 10, 10, 10));
         categoryCombo = new JComboBox<>(UnitType.values());
         fromUnitCombo = new JComboBox<>();
         toUnitCombo = new JComboBox<>();
-        ActionListener categoryListener = new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                updateUnitComboBoxesBasedOnCategory();
-            }
-        };
+        convertButton = new JButton("Convert");
+        ActionListener categoryListener = e -> updateUnitComboBoxesBasedOnCategory();
         categoryCombo.addActionListener(categoryListener);
         convertButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 String valueText = valueField.getText().trim();
-                try {
-                    BigDecimal value = new BigDecimal(valueText);
-                    Unit sourceUnit = (Unit) fromUnitCombo.getSelectedItem();
-                    Unit targetUnit = (Unit) toUnitCombo.getSelectedItem();
-                    if (sourceUnit == null || targetUnit == null) {
-                        JOptionPane.showMessageDialog(
-                                frame,
-                                "Please select valid units.",
-                                "Error",
-                                JOptionPane.ERROR_MESSAGE);
-                        return;
-                    }
-                    Measurement inputMeasurement = new Measurement(value, sourceUnit);
-                    Measurement result = converterService.convert(inputMeasurement, targetUnit);
-                    resultLabel.setText(result.getValue() + " " + targetUnit);
-                } catch (NumberFormatException ex) {
-                    JOptionPane.showMessageDialog(
-                            frame,
-                            "Please enter a valid number.",
-                            "Invalid Input",
-                            JOptionPane.ERROR_MESSAGE);
-                } catch (ConversionException ex) {
-                    JOptionPane.showMessageDialog(
-                            frame,
-                            ex.getMessage(),
-                            "Conversion Error",
-                            JOptionPane.ERROR_MESSAGE);
+                Unit selectedSourceUnit = (Unit) fromUnitCombo.getSelectedItem();
+                Unit selectedTargetUnit = (Unit) toUnitCombo.getSelectedItem();
+                if (selectedSourceUnit == null || selectedTargetUnit == null) {
+                    resultLabel.setText("Error: Please select both source and target units.");
+                    return;
                 }
+                if (valueText.isEmpty()) {
+                    resultLabel.setText("Error: Please enter a value to convert.");
+                    return;
+                }
+                System.out.println("Inputs Retrieved:");
+                System.out.println("  Value Text: " + valueText);
+                System.out.println("  Source Unit: " + selectedSourceUnit);
+                System.out.println("  Target Unit: " + selectedTargetUnit);
+                resultLabel.setText("Processing... (Implementation pending)");
             }
         });
-
-        JPanel inputPanel = new JPanel(
-                new GridLayout(0, 2, 5, 5));
+        JPanel inputPanel = new JPanel(new GridLayout(0, 2, 5, 5));
         inputPanel.setBorder(new EmptyBorder(10, 10, 10, 10));
         inputPanel.add(categoryLabel);
         inputPanel.add(categoryCombo);
@@ -95,8 +74,7 @@ public class UnitConverterGUI {
         inputPanel.add(fromUnitCombo);
         inputPanel.add(toUnitLabel);
         inputPanel.add(toUnitCombo);
-        JPanel buttonPanel = new JPanel(
-                new FlowLayout(FlowLayout.CENTER));
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         buttonPanel.add(convertButton);
         frame.getContentPane().add(inputPanel, BorderLayout.NORTH);
         frame.getContentPane().add(buttonPanel, BorderLayout.CENTER);
@@ -130,6 +108,8 @@ public class UnitConverterGUI {
     }
 
     private void updateUnitComboBoxes(Unit[] units) {
+        Unit oldFrom = (Unit) fromUnitCombo.getSelectedItem();
+        Unit oldTo = (Unit) toUnitCombo.getSelectedItem();
         fromUnitCombo.removeAllItems();
         toUnitCombo.removeAllItems();
         if (units != null && units.length > 0) {
@@ -137,11 +117,17 @@ public class UnitConverterGUI {
                 fromUnitCombo.addItem(unit);
                 toUnitCombo.addItem(unit);
             }
-            fromUnitCombo.setSelectedIndex(0);
-            toUnitCombo.setSelectedIndex(0);
+            fromUnitCombo.setSelectedItem(oldFrom);
+            toUnitCombo.setSelectedItem(oldTo);
+            if (fromUnitCombo.getSelectedIndex() == -1)
+                fromUnitCombo.setSelectedIndex(0);
+            if (toUnitCombo.getSelectedIndex() == -1)
+                toUnitCombo.setSelectedIndex(0);
+        } else {
         }
     }
 
+    // --- main method (same as before) ---
     public static void main(String[] args) {
         new UnitConverterGUI();
     }
