@@ -46,22 +46,43 @@ public class UnitConverterGUI {
         convertButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
+                Measurement conversionResult = null;
+                String errorMessage = null;
+                BigDecimal valueBigDecimal = null;
                 String valueText = valueField.getText().trim();
                 Unit selectedSourceUnit = (Unit) fromUnitCombo.getSelectedItem();
                 Unit selectedTargetUnit = (Unit) toUnitCombo.getSelectedItem();
                 if (selectedSourceUnit == null || selectedTargetUnit == null) {
-                    resultLabel.setText("Error: Please select both source and target units.");
-                    return;
+                    errorMessage = "Please select both source and target units.";
+                } else if (valueText.isEmpty()) {
+                    errorMessage = "Please enter a value to convert.";
+                } else {
+                    try {
+                        valueBigDecimal = new BigDecimal(valueText);
+                    } catch (NumberFormatException nfe) {
+                        errorMessage = "\"" + valueText + "\" is not a valid number.";
+                    }
                 }
-                if (valueText.isEmpty()) {
-                    resultLabel.setText("Error: Please enter a value to convert.");
-                    return;
+                if (errorMessage == null && valueBigDecimal != null) {
+                    try {
+                        Measurement inputMeasurement = new Measurement(valueBigDecimal, selectedSourceUnit);
+                        conversionResult = converterService.convert(inputMeasurement, selectedTargetUnit);
+                    } catch (ConversionException ce) {
+                        errorMessage = ce.getMessage();
+                    } catch (Exception ex) {
+                        errorMessage = "An unexpected error occurred during conversion.";
+                        System.err.println("Unexpected conversion error: " + ex.getMessage());
+                        ex.printStackTrace();
+                    }
                 }
-                System.out.println("Inputs Retrieved:");
-                System.out.println("  Value Text: " + valueText);
-                System.out.println("  Source Unit: " + selectedSourceUnit);
-                System.out.println("  Target Unit: " + selectedTargetUnit);
-                resultLabel.setText("Processing... (Implementation pending)");
+                if (conversionResult != null) {
+                    resultLabel.setText("Success! (Result formatting pending)");
+                    System.out.println("Conversion Success: " + conversionResult.getValue().toPlainString() + " "
+                            + conversionResult.getUnit().getSymbol()); // Console feedback
+                } else {
+                    resultLabel.setText("Error: " + (errorMessage != null ? errorMessage : "Unknown error"));
+                    System.out.println("Conversion Error: " + errorMessage);
+                }
             }
         });
         JPanel inputPanel = new JPanel(new GridLayout(0, 2, 5, 5));
