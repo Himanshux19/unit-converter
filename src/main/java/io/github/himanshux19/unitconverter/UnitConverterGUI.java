@@ -49,8 +49,9 @@ public class UnitConverterGUI {
                 Measurement conversionResult = null;
                 String errorMessage = null;
                 BigDecimal valueBigDecimal = null;
+                Unit selectedSourceUnit = null;
                 String valueText = valueField.getText().trim();
-                Unit selectedSourceUnit = (Unit) fromUnitCombo.getSelectedItem();
+                selectedSourceUnit = (Unit) fromUnitCombo.getSelectedItem();
                 Unit selectedTargetUnit = (Unit) toUnitCombo.getSelectedItem();
                 if (selectedSourceUnit == null || selectedTargetUnit == null) {
                     errorMessage = "Please select both source and target units.";
@@ -76,12 +77,20 @@ public class UnitConverterGUI {
                     }
                 }
                 if (conversionResult != null) {
-                    resultLabel.setText("Success! (Result formatting pending)");
-                    System.out.println("Conversion Success: " + conversionResult.getValue().toPlainString() + " "
-                            + conversionResult.getUnit().getSymbol()); // Console feedback
+                    String resultString = String.format("%s %s = %s %s",
+                            valueBigDecimal.toPlainString(),
+                            selectedSourceUnit.getSymbol(),
+                            conversionResult.getValue().toPlainString(),
+                            conversionResult.getUnit().getSymbol());
+                    resultLabel.setText(resultString);
+                    resultLabel.setForeground(Color.BLACK);
                 } else {
-                    resultLabel.setText("Error: " + (errorMessage != null ? errorMessage : "Unknown error"));
-                    System.out.println("Conversion Error: " + errorMessage);
+                    resultLabel.setText(" ");
+                    JOptionPane.showMessageDialog(
+                            frame,
+                            errorMessage != null ? errorMessage : "An unknown error occurred.",
+                            "Conversion Error",
+                            JOptionPane.ERROR_MESSAGE);
                 }
             }
         });
@@ -147,8 +156,6 @@ public class UnitConverterGUI {
         } else {
         }
     }
-
-    // --- main method (same as before) ---
     public static void main(String[] args) {
         new UnitConverterGUI();
     }
