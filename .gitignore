@@ -54,3 +54,6 @@ nbbuild/
 dist/
 nbdist/
 .nb-gradle/
+
+# Configuration files
+config.properties
