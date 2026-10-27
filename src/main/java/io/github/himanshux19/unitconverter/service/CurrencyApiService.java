@@ -1,8 +1,11 @@
 package io.github.himanshux19.unitconverter.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.himanshux19.unitconverter.exception.ApiException;
+import io.github.himanshux19.unitconverter.model.api.CurrencyApiResponse;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
@@ -236,6 +239,34 @@ public class CurrencyApiService {
         } else {
             throw new ApiException("Unexpected data type for rate of currency '" + currencyCode + "': "
                     + (rateValue == null ? "null" : rateValue.getClass().getName()));
+        }
+    }
+
+    private Map<String, BigDecimal> parseAndExtractRates(String jsonBody) throws ApiException {
+        try {
+            CurrencyApiResponse apiResponse = objectMapper.readValue(jsonBody, CurrencyApiResponse.class);
+            if (apiResponse == null) {
+                throw new ApiException("Failed to parse API response: result is null.");
+            }
+            if (provider == ApiProvider.EXCHANGE_RATE_API && !"success".equalsIgnoreCase(apiResponse.getResult())) {
+                String errorType = "unknown";
+                throw new ApiException(
+                        "API reported an error in the response body. Result: " + apiResponse.getResult());
+            }
+            Map<String, BigDecimal> ratesMap = apiResponse.getConversionRates();
+            if (ratesMap == null) {
+                throw new ApiException(
+                        "API response parsed successfully, but the rates map ('conversion_rates' or 'rates') is missing or null.");
+            }
+            System.out.println("Successfully parsed API response into POJO. Extracted " + ratesMap.size() + " rates.");
+            return ratesMap;
+        } catch (JsonProcessingException e) {
+            System.err.println("Error parsing JSON response: " + e.getMessage());
+            throw new ApiException("Failed to parse currency API response JSON. Check JSON structure and POJO mapping.",
+                    e);
+        } catch (Exception e) {
+            System.err.println("Unexpected error processing API response: " + e.getMessage());
+            throw new ApiException("Unexpected error processing API response.", e);
         }
     }
 }
