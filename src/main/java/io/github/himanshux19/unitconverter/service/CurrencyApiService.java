@@ -262,10 +262,11 @@ public class CurrencyApiService {
             return ratesMap;
         } catch (JsonProcessingException e) {
             System.err.println("Error parsing JSON response: " + e.getMessage());
-            throw new ApiException("Failed to parse currency API response JSON. Check JSON structure and POJO mapping.",
-                    e);
+            throw new ApiException("Failed to parse currency API response JSON.", e);
+        } catch (ApiException e) {
+            throw e;
         } catch (Exception e) {
-            System.err.println("Unexpected error processing API response: " + e.getMessage());
+            System.err.println("Unexpected error processing API response POJO: " + e.getMessage());
             throw new ApiException("Unexpected error processing API response.", e);
         }
     }
