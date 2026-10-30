@@ -17,8 +17,10 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Map;
 import java.util.Properties;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 public class CurrencyApiService {
@@ -34,8 +36,13 @@ public class CurrencyApiService {
         OPEN_EXCHANGE_RATES
     }
 
+    private final Map<String, CacheEntry> exchangeRateCache;
+    private final Duration cacheDuration;
     private final ApiProvider provider = ApiProvider.EXCHANGE_RATE_API;
     private static final String API_KEY_ENV_VARIABLE = "EXCHANGE_RATE_API_KEY";
+
+    private record CacheEntry(Map<String, BigDecimal> rates, Instant fetchTime) {
+    }
 
     public CurrencyApiService() {
         this.httpClient = HttpClient.newBuilder()
@@ -45,7 +52,11 @@ public class CurrencyApiService {
         String keyFromEnv = loadApiKeyFromEnv();
         this.apiKey = (keyFromEnv != null) ? keyFromEnv : loadApiKeyFromProperties();
         this.apiBaseUrl = configureApiBaseUrl();
+        this.exchangeRateCache = new ConcurrentHashMap<>();
+        this.cacheDuration = Duration.ofHours(1);
         validateConfiguration();
+        System.out.println("Cache initialized with duration: " + this.cacheDuration);
+
     }
 
     private String configureApiBaseUrl() {
@@ -126,26 +137,36 @@ public class CurrencyApiService {
         if (baseCurrency == null || baseCurrency.isBlank() || baseCurrency.length() != 3) {
             throw new IllegalArgumentException("Invalid base currency code provided: " + baseCurrency);
         }
+        String normalizedBaseCurrency = baseCurrency.toUpperCase();
+        Instant now = Instant.now();
+        CacheEntry cachedEntry = exchangeRateCache.get(normalizedBaseCurrency);
+        if (cachedEntry != null) {
+            Duration dataAge = Duration.between(cachedEntry.fetchTime(), now);
+            if (dataAge.compareTo(cacheDuration) < 0) {
+                System.out.println("Cache HIT for base currency: " + normalizedBaseCurrency);
+                return cachedEntry.rates();
+            } else {
+                System.out
+                        .println("Cache STALE for base currency: " + normalizedBaseCurrency + ". Data age: " + dataAge);
+            }
+        } else {
+            System.out.println("Cache MISS for base currency: " + normalizedBaseCurrency);
+        }
         if (requiresApiKey() && (apiKey == null || apiKey.isBlank())) {
             throw new ApiException(
                     "API Key is missing or not configured for provider: " + provider + ". Cannot fetch rates.");
         }
-        String requestUrl = buildRequestUrl(baseCurrency);
+        String requestUrl = buildRequestUrl(normalizedBaseCurrency);
         URI requestUri;
         try {
             requestUri = new URI(requestUrl);
         } catch (URISyntaxException e) {
-            System.err.println("Error creating URI from URL string: " + requestUrl + " - " + e.getMessage());
-            throw new ApiException("Internal error: Invalid API URL constructed.", e);
+            throw new ApiException("Internal error: Invalid API URL.", e);
         }
         System.out.println("Sending API request to: " + requestUri.getHost() + requestUri.getPath());
         try {
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(requestUri)
-                    .timeout(Duration.ofSeconds(15))
-                    .header("Accept", "application/json")
-                    .GET()
-                    .build();
+                    .uri(requestUri).timeout(Duration.ofSeconds(15)).header("Accept", "application/json").GET().build();
             System.out.println("Sending request...");
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             System.out.println("Response received.");
@@ -153,33 +174,32 @@ public class CurrencyApiService {
             String responseBody = response.body();
             System.out.println("Response Status Code: " + statusCode);
             if (statusCode == 200) {
-                System.out.println("Raw Response Body: " + responseBody);
-                return parseRatesFromJson(responseBody);
+                System.out.println("Raw Response Body (JSON): " + responseBody);
+                Map<String, BigDecimal> freshRates = parseAndExtractRates(responseBody);
+                if (freshRates != null && !freshRates.isEmpty()) {
+                    CacheEntry newEntry = new CacheEntry(freshRates, now);
+                    exchangeRateCache.put(normalizedBaseCurrency, newEntry);
+                    System.out.println("Cached new rates for base currency: " + normalizedBaseCurrency + " at " + now);
+                }
+                return freshRates;
             } else {
-                System.err.printf("API request failed! Status: %d, Body: %s%n", statusCode, responseBody);
+                System.err.printf("API Request Failed! Status: %d, Body: %s%n", statusCode, responseBody);
                 String errorMessage = String.format("API Error (%d).", statusCode);
                 if (statusCode == 401 || statusCode == 403)
                     errorMessage = "API Error: Invalid or unauthorized API Key.";
-                else if (statusCode == 400)
-                    errorMessage = "API Error: Bad request (e.g., invalid currency code).";
-                else if (statusCode == 404)
-                    errorMessage = "API Error: API endpoint not found.";
-                else if (statusCode == 429)
-                    errorMessage = "API Error: API rate limit exceeded.";
-                else if (statusCode >= 500)
-                    errorMessage = "API Error: Currency API server error.";
                 throw new ApiException(errorMessage + " Check logs for response body.");
             }
-        } catch (IOException e) {
-            System.err.println("Network I/O error fetching exchange rates: " + e.getMessage());
-            throw new ApiException("Network error contacting currency API: " + e.getMessage(), e);
-        } catch (InterruptedException e) {
-            System.err.println("API call thread interrupted: " + e.getMessage());
-            Thread.currentThread().interrupt();
-            throw new ApiException("API call was interrupted.", e);
+        } catch (IOException | InterruptedException e) {
+            System.err.println("Network or Interruption error fetching exchange rates:" + e.getMessage());
+            if (e instanceof InterruptedException)
+                Thread.currentThread().interrupt();
+            throw new ApiException("Network/Interruption error contacting currency API: " + e.getMessage(), e);
+        } catch (ApiException e) {
+            System.err.println("API Exception during fetch/parse: " + e.getMessage());
+            throw e;
         } catch (Exception e) {
-            System.err.println("Unexpected error during API request/response handling: " + e.getMessage());
-            throw new ApiException("An unexpected error occurred while handling the API request: " + e.getMessage(), e);
+            System.err.println("Unexpected error during API fetch/cache handling: " + e.getMessage());
+            throw new ApiException("An unexpected error occurred during currency data retrieval: " + e.getMessage(), e);
         }
     }
 
