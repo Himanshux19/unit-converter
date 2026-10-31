@@ -33,4 +33,9 @@ public enum TemperatureUnit implements Unit {
     public String toString() {
         return fullName + " (" + symbol + ")";
     }
+
+    @Override
+    public UnitType getType() {
+        return UnitType.TEMPERATURE;
+    }
 }

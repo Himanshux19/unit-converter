@@ -6,4 +6,6 @@ public interface Unit {
     String getSymbol();
 
     UnitType getUnitType();
+
+    UnitType getType();
 }

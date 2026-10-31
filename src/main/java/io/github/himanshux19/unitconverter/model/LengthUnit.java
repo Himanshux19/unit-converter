@@ -40,4 +40,9 @@ public enum LengthUnit implements Unit {
     public BigDecimal getFactorToMeter() {
         return this.factorToMeter;
     }
+
+    @Override
+    public UnitType getType() {
+        return UnitType.LENGTH;
+    }
 }

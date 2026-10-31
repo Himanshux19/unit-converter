@@ -39,4 +39,9 @@ public enum WeightUnit implements Unit {
         return this.factorToKilogram;
     }
 
+    @Override
+    public UnitType getType() {
+        return UnitType.WEIGHT;
+    }
+
 }
