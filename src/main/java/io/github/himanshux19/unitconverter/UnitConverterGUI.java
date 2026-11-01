@@ -130,7 +130,7 @@ public class UnitConverterGUI {
                     unitsToShow = TemperatureUnit.values();
                     break;
                 case CURRENCY:
-                    unitsToShow = new Unit[] {};
+                    unitsToShow = CurrencyUnit.values();
                     break;
             }
         }

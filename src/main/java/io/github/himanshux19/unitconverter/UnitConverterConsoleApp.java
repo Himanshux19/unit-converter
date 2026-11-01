@@ -1,6 +1,7 @@
 package io.github.himanshux19.unitconverter;
 
 import io.github.himanshux19.unitconverter.exception.ConversionException;
+import io.github.himanshux19.unitconverter.model.CurrencyUnit;
 import io.github.himanshux19.unitconverter.model.LengthUnit;
 import io.github.himanshux19.unitconverter.model.Measurement;
 import io.github.himanshux19.unitconverter.model.TemperatureUnit;
@@ -56,20 +57,22 @@ public class UnitConverterConsoleApp {
                 switch (selectedCategory) {
                     case LENGTH:
                         availableUnits = LengthUnit.values();
+                        System.out.println("Available Length Units:");
                         break;
                     case WEIGHT:
                         availableUnits = WeightUnit.values();
+                        System.out.println("Available Weight Units:");
                         break;
                     case TEMPERATURE:
                         availableUnits = TemperatureUnit.values();
+                        System.out.println("Available Temperature Units:");
                         break;
                     case CURRENCY:
-                        System.out.println(
-                                "Error: Currency units are handled dynamically via API and are not listed here yet.");
-                        continue;
+                        availableUnits = CurrencyUnit.values();
+                        System.out.println("Available Currencies:");
+                        break;
                     default:
-                        System.out.println(
-                                "Error: The selected category is currently not supported or has no defined units.");
+                        System.out.println("Error: Units for the selected category are not available or supported yet.");
                         continue;
                 }
                 if (availableUnits == null || availableUnits.length == 0) {
