@@ -1,75 +1,105 @@
-## 🔁 Unit Converter (Java) — *Under Development*
+# Unit Converter
 
-### 📌 Overview
+A Java-based unit conversion application for length, weight, temperature, and currency conversions. The project is structured around clean model/service classes and includes both a console-based interface and a Swing-based GUI.
 
-**Unit Converter** is a Java-based utility designed to convert values across multiple measurement categories, including **length, weight, temperature, and currency**.
+## Features
 
-The project focuses on building a clean, extensible conversion system while demonstrating core Java concepts such as **object-oriented design, data structures, precision handling, input validation, and API integration**.
+- Length conversions (for example meters, kilometers, miles, feet)
+- Weight conversions (for example kilograms, grams, pounds, ounces)
+- Temperature conversions (Celsius, Fahrenheit, Kelvin)
+- Currency conversions using external exchange-rate data
+- Console interface for interactive conversion workflows
+- Swing GUI for quick conversions in desktop mode
+- Validation and exception handling for invalid input and unsupported conversions
 
-> 🚧 The project is currently under development, with core conversion modules being implemented and additional features planned.
+## Project status
 
-### ✨ Planned Features
+This project is actively being developed and organized around a reusable conversion architecture. The current codebase includes the main conversion service, unit definitions, custom exception classes, and both command-line and graphical entry points.
 
-* 📏 **Length Conversion**
-  Meters, kilometers, miles, feet, and more.
-* ⚖️ **Weight Conversion**
-  Kilograms, grams, pounds, ounces, and more.
-* 🌡️ **Temperature Conversion**
-  Celsius, Fahrenheit, and Kelvin.
-* 💱 **Real-Time Currency Conversion**
-  Integration with a public exchange-rate API.
-* 🖥️ **User Interface**
-  * Console interface in the initial phase
-  * Swing / JavaFX GUI in a future release
-* 🛠️ **Custom Unit Definitions**
-  Support for user-defined units and conversion rules.
-* ⚠️ **Robust Error Handling**
-  Validation for invalid input, unsupported units, and API failures.
+## Tech stack
 
-### 🧠 Learning Objectives
+- Java 17
+- Maven
+- Swing for the desktop GUI
+- HTTP-based currency API integration
+- BigDecimal-based precision for calculations
 
-This project is intended to provide practical experience with:
+## Prerequisites
 
-* **Java Data Structures** — `Map`, `Enum`, and related collections
-* **Precision Handling** — `BigDecimal` for accurate calculations
-* **HTTP Communication** — Java `HttpClient`
-* **JSON Processing** — Gson / Jackson
-* **Exception Handling & Validation**
-* **Object-Oriented Design**
-* **GUI Development** — Swing / JavaFX *(planned)*
+- Java 17 or newer
+- Maven 3.9+ (recommended)
 
-### 🚧 Project Status
+## Getting started
 
-> 🟡 **Under Development**
+Clone the repository:
 
-Core conversion functionality is currently being implemented.
+```bash
+git clone https://github.com/himanshux19/unit-converter.git
+cd unit-converter
+```
 
-**Next milestones:**
+Compile the project:
 
-* Complete the core conversion modules
-* Add currency API integration
-* Improve input validation and error handling
-* Introduce a graphical user interface
+```bash
+mvn clean compile
+```
 
-### 🔮 Future Enhancements
+## Running the application
 
-* 📜 Conversion history
-* ⭐ Favorite conversions
-* ➕ Additional measurement categories
-* 🎨 Improved GUI and user experience
-* ⚙️ Extensible conversion architecture
+### Console version
 
-### 🛠️ Tech Stack
+After compiling:
 
-| Category            | Technology               |
-| ------------------- | ------------------------ |
-| **Language**        | Java                     |
-| **HTTP Client**     | Java `HttpClient`        |
-| **JSON Parsing**    | Gson / Jackson           |
-| **Precision**       | `BigDecimal`             |
-| **UI**              | Console → Swing / JavaFX |
-| **Data Structures** | Maps, Enums, Collections |
+```bash
+java -cp target/classes io.github.himanshux19.unitconverter.UnitConverterConsoleApp
+```
 
-### 🎯 Goal
+### GUI version
 
-Build a **reliable, extensible, and user-friendly unit conversion utility** that can evolve from a simple console application into a feature-rich Java application.
+```bash
+java -cp target/classes io.github.himanshux19.unitconverter.UnitConverterGUI
+```
+
+## Example usage
+
+The console app prompts you to:
+
+1. Select a category such as LENGTH, WEIGHT, TEMPERATURE, or CURRENCY
+2. Enter a numeric value
+3. Choose the source unit
+4. Choose the target unit
+5. View the converted result
+
+The GUI version performs the same workflow in a desktop form with dropdown selectors and a conversion button.
+
+## Repository structure
+
+```text
+src/
+  main/
+    java/
+      io/github/himanshux19/unitconverter/
+        model/            # Unit definitions and measurement types
+        service/          # Conversion and API logic
+        exception/        # Custom exceptions
+        util/             # Supporting utilities
+        UnitConverterConsoleApp.java
+        UnitConverterGUI.java
+        UnitConverterApp.java
+  test/
+    java/
+```
+
+## Notes
+
+- Currency conversion depends on the configured exchange-rate provider and network access.
+- Unit conversion logic is designed to be extensible as the project grows.
+- The application is intended to evolve toward a richer conversion experience with additional validation and UX improvements.
+
+## Roadmap
+
+- Improve conversion accuracy and validation across all unit types
+- Extend unit coverage and custom user-defined units
+- Harden currency API error handling and fallback behavior
+- Improve the GUI and make the overall experience more polished
+- Add automated tests for conversion scenarios
