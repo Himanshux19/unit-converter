@@ -15,50 +15,49 @@ import static org.junit.jupiter.api.Assertions.*;
 @DisplayName("Weight Conversion Tests")
 class WeightConversionTest {
 
-    private ConverterService converterService;
-    private CustomUnitRegistry customUnitRegistry;
-    private static final int DEFAULT_SCALE = 10;
+        private ConverterService converterService;
+        private CustomUnitRegistry customUnitRegistry;
+        private static final int DEFAULT_SCALE = 10;
 
-    @BeforeEach
-    void setUp() {
-        customUnitRegistry = new CustomUnitRegistry();
-        converterService = new ConverterService();
-    }
+        @BeforeEach
+        void setUp() {
+                customUnitRegistry = new CustomUnitRegistry();
+                converterService = new ConverterService();
+        }
 
-    @Test
-    @DisplayName("1 Kilogram should convert to 2.2046226218 Pounds")
-    void testKilogramToPounds() throws ConversionException {
-        // Arrange: 1 Kilogram
-        Measurement input = new Measurement(BigDecimal.ONE, WeightUnit.KILOGRAM);
-        Unit targetUnit = WeightUnit.POUND;
-        BigDecimal expectedValue = new BigDecimal("2.2046226218");
-        Measurement result = converterService.convert(input, targetUnit);
+        @Test
+        @DisplayName("1 Kilogram should convert to 2.2046226218 Pounds")
+        void testKilogramToPounds() throws ConversionException {
+                Measurement input = new Measurement(BigDecimal.ONE, WeightUnit.KILOGRAM);
+                Unit targetUnit = WeightUnit.POUND;
+                BigDecimal expectedValue = new BigDecimal("2.2046226218");
+                Measurement result = converterService.convert(input, targetUnit);
+                assertNotNull(result, "Conversion result should not be null");
+                assertEquals(targetUnit, result.getUnit(), "Result unit should be POUND");
+                assertEquals(0,
+                                expectedValue.compareTo(
+                                                result.getValue().setScale(DEFAULT_SCALE, RoundingMode.HALF_UP)),
+                                "1 KG -> POUND conversion value mismatch. Expected approx: "
+                                                + expectedValue.toPlainString());
+        }
 
-        assertNotNull(result);
-        assertEquals(targetUnit, result.getUnit());
-        assertEquals(0, expectedValue.compareTo(result.getValue().setScale(DEFAULT_SCALE, RoundingMode.HALF_UP)),
-                "1 KG should convert to approximately 2.2046226218 Pounds");
-        System.out.printf("Executed testKilogramToPounds: 1 KG -> %s POUND (Expected: ~%s)%n",
-                result.getValue().toPlainString(), expectedValue.toPlainString());
-    }
-
-    @Test
-    @DisplayName("100 Grams should convert to 3.527396195 Ounces")
-    void testGramsToOunces() throws ConversionException {
-        Measurement input = new Measurement(new BigDecimal("100"), WeightUnit.GRAM);
-        Unit targetUnit = WeightUnit.OUNCE;
-        BigDecimal expectedValue = new BigDecimal("100").multiply(
-                BigDecimal.ONE.divide(new BigDecimal("28.349523125"), DEFAULT_SCALE + 5, RoundingMode.HALF_UP))
-                .setScale(DEFAULT_SCALE, RoundingMode.HALF_UP);
-
-        Measurement result = converterService.convert(input, targetUnit);
-
-        assertNotNull(result);
-        assertEquals(targetUnit, result.getUnit());
-        assertEquals(0, expectedValue.compareTo(result.getValue().setScale(DEFAULT_SCALE, RoundingMode.HALF_UP)),
-                "100 G should convert to approximately 3.5273961950 Ounces");
-        System.out.printf("Executed testGramsToOunces: 100 G -> %s OUNCE (Expected: ~%s)%n",
-                result.getValue().toPlainString(), expectedValue.toPlainString());
-    }
-
+        @Test
+        @DisplayName("100 Grams should convert to 3.5273961950 Ounces")
+        void testGramsToOunces() throws ConversionException {
+                Measurement input = new Measurement(new BigDecimal("100"), WeightUnit.GRAM);
+                Unit targetUnit = WeightUnit.OUNCE;
+                BigDecimal gramsPerOunce = new BigDecimal("28.349523125");
+                BigDecimal ouncesPerGram = BigDecimal.ONE.divide(gramsPerOunce, DEFAULT_SCALE + 5,
+                                RoundingMode.HALF_UP);
+                BigDecimal expectedValue = new BigDecimal("100").multiply(ouncesPerGram);
+                Measurement result = converterService.convert(input, targetUnit);
+                assertNotNull(result, "Conversion result should not be null");
+                assertEquals(targetUnit, result.getUnit(), "Result unit should be OUNCE");
+                assertEquals(0,
+                                expectedValue.setScale(DEFAULT_SCALE, RoundingMode.HALF_UP)
+                                                .compareTo(result.getValue().setScale(DEFAULT_SCALE,
+                                                                RoundingMode.HALF_UP)),
+                                "100 G -> OUNCE conversion value mismatch. Expected approx: " + expectedValue
+                                                .setScale(DEFAULT_SCALE, RoundingMode.HALF_UP).toPlainString());
+        }
 }
