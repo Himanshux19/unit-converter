@@ -70,4 +70,34 @@ class LengthConversionTest {
                                 "5 IN -> CM conversion value mismatch. Expected exactly: "
                                                 + expectedValue.toPlainString());
         }
+
+        @Test
+        @DisplayName("Converting 0 Meters to Feet should result in 0 Feet")
+        void testConvertZeroLength() throws ConversionException {
+                Measurement input = new Measurement(BigDecimal.ZERO, LengthUnit.METER);
+                Unit targetUnit = LengthUnit.FOOT;
+                BigDecimal expectedValue = BigDecimal.ZERO;
+                Measurement result = converterService.convert(input, targetUnit);
+                assertNotNull(result, "Result should not be null even for zero input");
+                assertEquals(targetUnit, result.getUnit(), "Target unit should be FOOT");
+                assertEquals(0, expectedValue
+                                .compareTo(result.getValue().setScale(DEFAULT_SCALE, RoundingMode.HALF_UP)),
+                                "Converting 0 METER should result in 0 FOOT");
+                System.out.println("Executed testConvertZeroLength: 0 M -> " + result.getValue().toPlainString()
+                                + " FOOT");
+        }
+
+        @Test
+        @DisplayName("Converting a unit to itself should return the original measurement object")
+        void testConvertToSameUnit() throws ConversionException {
+                Measurement input = new Measurement(BigDecimal.TEN, LengthUnit.METER);
+                Unit targetUnit = LengthUnit.METER;
+                Measurement result = converterService.convert(input, targetUnit);
+                assertNotNull(result, "Result should not be null");
+                assertSame(input, result,
+                                "Converting a unit to itself should return the identical Measurement object");
+                assertEquals(input.getValue(), result.getValue(), "Value should be unchanged");
+                assertEquals(input.getUnit(), result.getUnit(), "Unit should be unchanged");
+                System.out.println("Executed testConvertToSameUnit: Confirmed input object was returned directly.");
+        }
 }

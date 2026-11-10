@@ -1,4 +1,3 @@
-// Location: src/test/java/io/github/yourusername/unitconverter/service/WeightConversionTest.java
 package io.github.himanshux19.unitconverter.service;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -59,5 +58,36 @@ class WeightConversionTest {
                                                                 RoundingMode.HALF_UP)),
                                 "100 G -> OUNCE conversion value mismatch. Expected approx: " + expectedValue
                                                 .setScale(DEFAULT_SCALE, RoundingMode.HALF_UP).toPlainString());
+        }
+
+        @Test
+        @DisplayName("Converting 0 Kilograms to Pounds should result in 0 Pounds")
+        void testConvertZeroWeight() throws ConversionException {
+                Measurement input = new Measurement(BigDecimal.ZERO, WeightUnit.KILOGRAM);
+                Unit targetUnit = WeightUnit.POUND;
+                BigDecimal expectedValue = BigDecimal.ZERO;
+                Measurement result = converterService.convert(input, targetUnit);
+                assertNotNull(result, "Result should not be null for zero input");
+                assertEquals(targetUnit, result.getUnit(), "Target unit should be POUND");
+                assertEquals(0, expectedValue
+                                .compareTo(result.getValue().setScale(DEFAULT_SCALE, RoundingMode.HALF_UP)),
+                                "Converting 0 KG should result in 0 POUND");
+                System.out.println("Executed testConvertZeroWeight: 0 KG -> " + result.getValue().toPlainString()
+                                + " POUND");
+        }
+
+        @Test
+        @DisplayName("Converting Grams to Grams should return the original measurement object")
+        void testConvertToSameWeightUnit() throws ConversionException {
+                Measurement input = new Measurement(new BigDecimal("500"), WeightUnit.GRAM);
+                Unit targetUnit = WeightUnit.GRAM;
+                Measurement result = converterService.convert(input, targetUnit);
+                assertNotNull(result, "Result should not be null");
+                assertSame(input, result,
+                                "Converting a weight unit to itself should return the identical Measurement object");
+                assertEquals(input.getValue(), result.getValue(), "Value should remain 500");
+                assertEquals(input.getUnit(), result.getUnit(), "Unit should remain GRAM");
+                System.out.println(
+                                "Executed testConvertToSameWeightUnit: Confirmed input object was returned directly.");
         }
 }
