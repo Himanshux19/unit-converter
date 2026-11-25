@@ -3,11 +3,13 @@ package io.github.himanshux19.unitconverter.model;
 import java.math.BigDecimal;
 import java.util.Objects;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public record CustomUnitDefinition(
-        String name,
-        UnitType type,
-        Unit baseUnit,
-        BigDecimal factorToBase) implements Unit {
+        @JsonProperty("name") String name,
+        @JsonProperty("type") UnitType type,
+        @JsonProperty("baseUnit") Unit baseUnit,
+        @JsonProperty("factorToBase") BigDecimal factorToBase) implements Unit {
 
     public CustomUnitDefinition {
         Objects.requireNonNull(name, "Custom unit name cannot be null");
@@ -23,6 +25,9 @@ public record CustomUnitDefinition(
         if (baseUnit.getType() != type) {
             throw new IllegalArgumentException("Base unit type (" + baseUnit.getType()
                     + ") must match the custom unit type (" + type + ").");
+        }
+        if (baseUnit instanceof CustomUnitDefinition) {
+            throw new IllegalArgumentException("Base unit cannot be another custom unit for persistence.");
         }
     }
 
@@ -52,7 +57,6 @@ public record CustomUnitDefinition(
 
     @Override
     public UnitType getUnitType() {
-        // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'getUnitType'");
     }
 }
