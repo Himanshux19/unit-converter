@@ -31,6 +31,10 @@ public record CustomUnitDefinition(
         }
     }
 
+    public CustomUnitDefinition(String name2, UnitType type2, BigDecimal factorToBase2, Unit baseUnit2) {
+        //TODO Auto-generated constructor stub
+    }
+
     @Override
     public String getSymbol() {
         return name;

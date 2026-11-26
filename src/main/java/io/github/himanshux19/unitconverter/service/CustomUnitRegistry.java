@@ -1,11 +1,12 @@
 package io.github.himanshux19.unitconverter.service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import io.github.himanshux19.unitconverter.model.CustomUnitDefinition;
-import io.github.himanshux19.unitconverter.model.Unit;
-import io.github.himanshux19.unitconverter.model.UnitType;
+import com.fasterxml.jackson.databind.exc.MismatchedInputException;
+
 import io.github.himanshux19.unitconverter.model.*;
+import io.github.himanshux19.unitconverter.persistence.CustomUnitData;
 
 import java.io.File;
 import java.io.IOException;
@@ -29,6 +30,8 @@ public class CustomUnitRegistry {
         this.objectMapper = new ObjectMapper();
         this.objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
         this.persistenceFilePath = "custom_units.json";
+        loadCustomUnitsFromFile();
+
     }
 
     public void addCustomUnit(CustomUnitDefinition definition) {
@@ -141,6 +144,98 @@ public class CustomUnitRegistry {
                 return Stream.of(CurrencyUnit.values()); // Or however you list standard currencies
             default:
                 return Stream.empty();
+        }
+    }
+
+    private void addLoadedUnit(CustomUnitDefinition definition) {
+        Set<CustomUnitDefinition> unitsOfType = customUnits.computeIfAbsent(
+                definition.getType(),
+                k -> Collections.synchronizedSet(new LinkedHashSet<>()));
+        unitsOfType.add(definition);
+    }
+
+    private Optional<Unit> findStandardUnit(UnitType type, String symbol) {
+        if (symbol == null || type == null)
+            return Optional.empty();
+        Stream<? extends Unit> standardUnitsStream;
+        switch (type) {
+            case LENGTH:
+                standardUnitsStream = Stream.of(LengthUnit.values());
+                break;
+            case WEIGHT:
+                standardUnitsStream = Stream.of(WeightUnit.values());
+                break;
+            case TEMPERATURE:
+                return Optional.empty();
+            case CURRENCY:
+                standardUnitsStream = Stream.of(CurrencyUnit.values());
+                break;
+            default:
+                return Optional.empty();
+        }
+        return standardUnitsStream
+                .map(unit -> (Unit) unit)
+                .filter(unit -> unit.getSymbol().equalsIgnoreCase(symbol))
+                .findFirst();
+    }
+
+    private void loadCustomUnitsFromFile() {
+        File file = new File(persistenceFilePath);
+        if (!file.exists() || file.length() == 0) {
+            System.out.println(
+                    "Custom units file not found or empty, starting with empty registry: " + file.getAbsolutePath());
+            return;
+        }
+
+        System.out.println("Attempting to load custom units from: " + file.getAbsolutePath());
+        try {
+            List<CustomUnitData> loadedData = objectMapper.readValue(file,
+                    new TypeReference<List<CustomUnitData>>() {
+                    });
+            System.out.println("Successfully read " + loadedData.size() + " definition(s) from JSON.");
+            int loadedCount = 0;
+            for (CustomUnitData data : loadedData) {
+                try {
+                    // Find the actual standard Unit based on the stored symbol and type
+                    Optional<Unit> baseUnitOpt = findStandardUnit(data.baseUnitType(), data.baseUnitSymbol());
+
+                    if (baseUnitOpt.isPresent()) {
+                        Unit baseUnit = baseUnitOpt.get();
+                        // Create the full CustomUnitDefinition object
+                        CustomUnitDefinition definition = new CustomUnitDefinition(
+                                data.name(),
+                                data.type(),
+                                data.factorToBase(),
+                                baseUnit);
+                        addLoadedUnit(definition);
+                        loadedCount++;
+
+                    } else {
+                        System.err.println("Warning: Could not find standard base unit '" + data.baseUnitSymbol() +
+                                "' of type '" + data.baseUnitType() + "' for custom unit '" + data.name()
+                                + "'. Skipping.");
+                    }
+                } catch (IllegalArgumentException | NullPointerException e) {
+                    System.err.println("Warning: Skipping invalid custom unit definition from file: " + data
+                            + ". Reason: " + e.getMessage());
+                } catch (Exception e) {
+                    System.err.println("Warning: Unexpected error processing custom unit definition: " + data
+                            + ". Reason: " + e.getMessage());
+                }
+            }
+            System.out.println(
+                    "Successfully loaded and added " + loadedCount + " custom unit definition(s) to the registry.");
+
+        } catch (MismatchedInputException e) {
+            System.err.println("Error: Failed to load custom units. File format seems incorrect or corrupted: "
+                    + persistenceFilePath);
+            System.err.println("Reason: " + e.getMessage());
+        } catch (IOException e) {
+            System.err.println("Error: Could not read custom units file: " + persistenceFilePath);
+            System.err.println("Reason: " + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Error: An unexpected error occurred during custom unit loading.");
+            e.printStackTrace();
         }
     }
 }
