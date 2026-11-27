@@ -32,7 +32,7 @@ public record CustomUnitDefinition(
     }
 
     public CustomUnitDefinition(String name2, UnitType type2, BigDecimal factorToBase2, Unit baseUnit2) {
-        //TODO Auto-generated constructor stub
+        this(name2, type2, baseUnit2, factorToBase2);
     }
 
     @Override
