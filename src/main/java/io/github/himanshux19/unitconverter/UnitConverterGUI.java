@@ -6,10 +6,12 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 import io.github.himanshux19.unitconverter.model.*;
 import io.github.himanshux19.unitconverter.service.ConverterService;
 import io.github.himanshux19.unitconverter.exception.ConversionException;
+import io.github.himanshux19.unitconverter.history.ConversionHistoryService;
 
 public class UnitConverterGUI {
 
@@ -156,6 +158,42 @@ public class UnitConverterGUI {
         } else {
         }
     }
+
+    public ConverterService getConverterService() {
+        return converterService;
+    }
+
+    private void performConversion(ConverterService converterService, ConversionHistoryService historyService) {
+        UnitType selectedType = (UnitType) categoryCombo.getSelectedItem();
+        BigDecimal value = new BigDecimal(valueField.getText());
+        Unit sourceUnit = (Unit) fromUnitCombo.getSelectedItem();
+        Unit targetUnit = (Unit) toUnitCombo.getSelectedItem();
+        Measurement inputMeasurement = new Measurement(value, sourceUnit);
+
+        try {
+            Measurement outputMeasurement = converterService.convert(inputMeasurement, targetUnit);
+            LocalDateTime timestamp = LocalDateTime.now();
+            ConversionRecord record = new ConversionRecord(inputMeasurement, outputMeasurement, timestamp);
+            historyService.addRecord(record);
+            System.out.println("----------------------------------------");
+            System.out.printf("Result: %s = %s%n",
+                    formatMeasurement(inputMeasurement),
+                    formatMeasurement(outputMeasurement));
+            System.out.println("----------------------------------------");
+
+        } catch (ConversionException | IllegalArgumentException e) {
+            System.err.println("Error during conversion: " + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("An unexpected error occurred: " + e.getMessage());
+        }
+    }
+
+    private String formatMeasurement(Measurement measurement) {
+        return String.format("%s %s",
+                measurement.getValue().stripTrailingZeros().toPlainString(),
+                measurement.getUnit().getSymbol());
+    }
+
     public static void main(String[] args) {
         new UnitConverterGUI();
     }
