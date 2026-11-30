@@ -1,7 +1,9 @@
 package io.github.himanshux19.unitconverter.history;
 
 import io.github.himanshux19.unitconverter.model.ConversionRecord;
+import io.github.himanshux19.unitconverter.model.Measurement;
 
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -54,5 +56,32 @@ public class ConversionHistoryService {
             historyRecords.clear();
             System.out.println("Conversion history cleared.");
         }
+    }
+
+    private void displayConversionHistory(ConversionHistoryService historyService) {
+        System.out.println("\n--- Conversion History (Last " + ConversionHistoryService.MAX_HISTORY_SIZE + ") ---");
+        List<ConversionRecord> history = historyService.getHistoryNewestFirst();
+        if (history.isEmpty()) {
+            System.out.println("No conversion history recorded yet.");
+        } else {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+            int index = 1;
+            for (ConversionRecord record : history) {
+                String formattedTimestamp = record.timestamp().format(formatter);
+                System.out.printf("%d. [%s] %s ==> %s%n",
+                        index++,
+                        formattedTimestamp,
+                        formatMeasurement(record.inputMeasurement()),
+                        formatMeasurement(record.outputMeasurement()));
+            }
+        }
+        System.out.println("----------------------------------------");
+        System.out.print("Enter command (convert, history, exit, ...): ");
+    }
+
+    private String formatMeasurement(Measurement measurement) {
+        return String.format("%s %s",
+                measurement.getValue().stripTrailingZeros().toPlainString(),
+                measurement.getUnit().getSymbol());
     }
 }
