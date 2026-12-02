@@ -61,6 +61,6 @@ public record CustomUnitDefinition(
 
     @Override
     public UnitType getUnitType() {
-        throw new UnsupportedOperationException("Unimplemented method 'getUnitType'");
+        return type;
     }
 }

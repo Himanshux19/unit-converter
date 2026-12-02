@@ -1,12 +1,19 @@
 package io.github.himanshux19.unitconverter.model.api;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
 import java.util.Map;
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class CurrencyApiResponse {
 
     private String result;
+
+    @JsonProperty("error-type")
+    private String errorType;
+
     private String documentation;
 
     @JsonProperty("terms_of_use")
@@ -28,6 +35,7 @@ public class CurrencyApiResponse {
     private String baseCode;
 
     @JsonProperty("conversion_rates")
+    @JsonAlias("rates")
     private Map<String, BigDecimal> conversionRates;
 
     public String getResult() {
@@ -36,6 +44,14 @@ public class CurrencyApiResponse {
 
     public void setResult(String result) {
         this.result = result;
+    }
+
+    public String getErrorType() {
+        return errorType;
+    }
+
+    public void setErrorType(String errorType) {
+        this.errorType = errorType;
     }
 
     public String getDocumentation() {

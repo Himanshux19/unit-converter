@@ -10,6 +10,9 @@ public final class UnitRegistry {
     static {
         Map<UnitType, List<Unit>> modifiableMap = new EnumMap<>(UnitType.class);
         modifiableMap.put(UnitType.LENGTH, List.of(LengthUnit.values()));
+        modifiableMap.put(UnitType.WEIGHT, List.of(WeightUnit.values()));
+        modifiableMap.put(UnitType.TEMPERATURE, List.of(TemperatureUnit.values()));
+        modifiableMap.put(UnitType.CURRENCY, List.of(CurrencyUnit.values()));
         UNITS_BY_TYPE = Collections.unmodifiableMap(modifiableMap);
     }
 

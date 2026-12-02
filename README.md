@@ -7,9 +7,11 @@ A Java-based unit conversion application for length, weight, temperature, and cu
 - Length conversions (for example meters, kilometers, miles, feet)
 - Weight conversions (for example kilograms, grams, pounds, ounces)
 - Temperature conversions (Celsius, Fahrenheit, Kelvin)
-- Currency conversions using external exchange-rate data
-- Console interface for interactive conversion workflows
-- Swing GUI for quick conversions in desktop mode
+- Currency conversions using external exchange-rate data with in-memory caching
+- Custom unit definitions (add, remove, and persist to JSON for length, weight, and currency)
+- Persistent conversion history (last 10 conversions with timestamps)
+- Console interface for interactive conversion workflows, history, and custom units
+- Swing GUI for quick conversions, history viewing, and custom unit management
 - Validation and exception handling for invalid input and unsupported conversions
 
 ## Project status
@@ -46,6 +48,15 @@ mvn clean compile
 
 ## Running the application
 
+### Launcher (`UnitConverterApp`)
+
+Launch the GUI by default, or pass `--console` (`-c`) for the console interface:
+
+```bash
+java -cp target/classes io.github.himanshux19.unitconverter.UnitConverterApp
+java -cp target/classes io.github.himanshux19.unitconverter.UnitConverterApp --console
+```
+
 ### Console version
 
 After compiling:
@@ -58,6 +69,12 @@ java -cp target/classes io.github.himanshux19.unitconverter.UnitConverterConsole
 
 ```bash
 java -cp target/classes io.github.himanshux19.unitconverter.UnitConverterGUI
+```
+
+### Running tests
+
+```bash
+mvn test
 ```
 
 ## Example usage
