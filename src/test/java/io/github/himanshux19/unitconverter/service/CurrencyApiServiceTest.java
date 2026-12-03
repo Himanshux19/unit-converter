@@ -82,6 +82,7 @@ class CurrencyApiServiceTest {
         private final int statusCode;
         private final String body;
         final AtomicInteger callCount = new AtomicInteger();
+        URI lastRequestUri;
 
         StubHttpClient(int statusCode, String body) {
             this.statusCode = statusCode;
@@ -137,6 +138,7 @@ class CurrencyApiServiceTest {
         @SuppressWarnings("unchecked")
         public <T> HttpResponse<T> send(HttpRequest request, HttpResponse.BodyHandler<T> responseBodyHandler) {
             callCount.incrementAndGet();
+            lastRequestUri = request != null ? request.uri() : null;
             return (HttpResponse<T>) new StubHttpResponse(statusCode, body);
         }
 
@@ -203,5 +205,58 @@ class CurrencyApiServiceTest {
 
         ApiException ex = assertThrows(ApiException.class, () -> service.fetchExchangeRates("USD"));
         assertTrue(ex.getMessage().contains("Invalid or unauthorized"));
+    }
+
+    @Test
+    @DisplayName("Default constructor uses Open Exchange Rates provider")
+    void testDefaultProviderIsOpenExchangeRates() {
+        CurrencyApiService service = new CurrencyApiService();
+        assertEquals(CurrencyApiService.ApiProvider.OPEN_EXCHANGE_RATES, service.getProvider());
+    }
+
+    @Test
+    @DisplayName("Open Exchange Rates builds expected URL and parses 'rates' map")
+    void testOpenExchangeRatesRequestAndResponse() {
+        String json = """
+                {
+                  "base": "USD",
+                  "rates": {
+                    "USD": 1,
+                    "EUR": 0.92,
+                    "INR": 84.50
+                  }
+                }
+                """;
+        StubHttpClient stubClient = new StubHttpClient(200, json);
+        CurrencyApiService service = new CurrencyApiService(
+                CurrencyApiService.ApiProvider.OPEN_EXCHANGE_RATES, stubClient, "my-app-id");
+
+        Map<String, BigDecimal> rates = service.fetchExchangeRates("USD");
+
+        assertEquals(
+                URI.create("https://openexchangerates.org/api/latest.json?app_id=my-app-id&base=USD"),
+                stubClient.lastRequestUri);
+        assertEquals(0, new BigDecimal("0.92").compareTo(rates.get("EUR")));
+        assertEquals(0, new BigDecimal("84.50").compareTo(rates.get("INR")));
+    }
+
+    @Test
+    @DisplayName("Open Exchange Rates HTTP 401 error detail is included in ApiException")
+    void testOpenExchangeRatesUnauthorizedDetail() {
+        String errorJson = """
+                {
+                  "error": true,
+                  "status": 401,
+                  "message": "app_id_inactive",
+                  "description": "This App ID has been deactivated."
+                }
+                """;
+        StubHttpClient stubClient = new StubHttpClient(401, errorJson);
+        CurrencyApiService service = new CurrencyApiService(
+                CurrencyApiService.ApiProvider.OPEN_EXCHANGE_RATES, stubClient, "inactive-id");
+
+        ApiException ex = assertThrows(ApiException.class, () -> service.fetchExchangeRates("USD"));
+        assertTrue(ex.getMessage().contains("Invalid or unauthorized"));
+        assertTrue(ex.getMessage().contains("app_id_inactive"));
     }
 }

@@ -1,6 +1,7 @@
 package io.github.himanshux19.unitconverter.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.himanshux19.unitconverter.exception.ApiException;
 import io.github.himanshux19.unitconverter.model.api.CurrencyApiResponse;
@@ -41,12 +42,15 @@ public class CurrencyApiService {
     private final Duration cacheDuration;
     private final ApiProvider provider;
     private static final String API_KEY_ENV_VARIABLE = "EXCHANGE_RATE_API_KEY";
+    private static final String OPEN_EXCHANGE_RATES_APP_ID_KEY = "OPEN_EXCHANGE_RATES_APP_ID";
+    private static final String PROVIDER_CONFIG_KEY = "CURRENCY_API_PROVIDER";
+    private static final String CONFIG_PROPERTIES_FILENAME = "config.properties";
 
     private record CacheEntry(Map<String, BigDecimal> rates, Instant fetchTime) {
     }
 
     public CurrencyApiService() {
-        this(ApiProvider.EXCHANGE_RATE_API, null, null);
+        this(resolveConfiguredProvider(), null, null);
     }
 
     public CurrencyApiService(HttpClient httpClient, String apiKey) {
@@ -54,19 +58,22 @@ public class CurrencyApiService {
     }
 
     public CurrencyApiService(ApiProvider provider, HttpClient httpClient, String apiKey) {
-        this.provider = provider != null ? provider : ApiProvider.EXCHANGE_RATE_API;
+        this.provider = provider != null ? provider : ApiProvider.OPEN_EXCHANGE_RATES;
         this.httpClient = httpClient;
         this.objectMapper = new ObjectMapper();
         if (apiKey != null && !apiKey.isBlank()) {
             this.apiKey = apiKey.trim();
         } else {
-            String keyFromEnv = loadApiKeyFromEnv();
-            this.apiKey = (keyFromEnv != null) ? keyFromEnv : loadApiKeyFromProperties();
+            this.apiKey = loadConfiguredApiKey();
         }
         this.apiBaseUrl = configureApiBaseUrl();
         this.exchangeRateCache = new ConcurrentHashMap<>();
         this.cacheDuration = Duration.ofHours(1);
         validateConfiguration();
+    }
+
+    ApiProvider getProvider() {
+        return provider;
     }
 
     private HttpClient getHttpClient() {
@@ -97,7 +104,7 @@ public class CurrencyApiService {
         if (requiresApiKey() && (this.apiKey == null || this.apiKey.isBlank())) {
             System.err.printf(
                     "Warning: API Key for provider %s was not found. Set env var '%s' or 'config.properties'. Currency conversion will fail.%n",
-                    provider, API_KEY_ENV_VARIABLE);
+                    provider, primaryApiKeyName());
         }
     }
 
@@ -105,55 +112,93 @@ public class CurrencyApiService {
         return provider != ApiProvider.FRANKFURTER;
     }
 
-    private String loadApiKeyFromProperties() {
-        String filename = "config.properties";
-        Properties props = new Properties();
-        boolean loaded = false;
-
-        try (InputStream input = getClass().getClassLoader().getResourceAsStream(filename)) {
-            if (input != null) {
-                props.load(input);
-                loaded = true;
-            }
-        } catch (IOException ex) {
-            System.err.println("Error reading classpath properties file '" + filename + "': " + ex.getMessage());
-        }
-
-        if (!loaded) {
-            Path localConfig = Paths.get(filename);
-            if (Files.isRegularFile(localConfig)) {
-                try (InputStream input = Files.newInputStream(localConfig)) {
-                    props.load(input);
-                    loaded = true;
-                } catch (IOException ex) {
-                    System.err.println("Error reading properties file '" + filename + "': " + ex.getMessage());
-                }
-            }
-        }
-
-        if (!loaded) {
-            return null;
-        }
-
-        String key = props.getProperty(API_KEY_ENV_VARIABLE);
-        if (key == null || key.isBlank()) {
-            key = props.getProperty("api.key");
-        }
-        return (key == null || key.isBlank()) ? null : key.trim();
+    private String primaryApiKeyName() {
+        return provider == ApiProvider.OPEN_EXCHANGE_RATES
+                ? OPEN_EXCHANGE_RATES_APP_ID_KEY
+                : API_KEY_ENV_VARIABLE;
     }
 
-    private String loadApiKeyFromEnv() {
+    private static ApiProvider resolveConfiguredProvider() {
+        Properties props = loadPropertiesFile();
+        String configured = firstNonBlank(
+                readEnvVar(PROVIDER_CONFIG_KEY),
+                props != null ? props.getProperty(PROVIDER_CONFIG_KEY) : null,
+                props != null ? props.getProperty("api.provider") : null);
+        if (configured == null) {
+            return ApiProvider.OPEN_EXCHANGE_RATES;
+        }
+        String normalized = configured.trim().toUpperCase().replace('-', '_');
         try {
-            String key = System.getenv(API_KEY_ENV_VARIABLE);
-            if (key == null || key.trim().isEmpty()) {
-                return null;
+            return ApiProvider.valueOf(normalized);
+        } catch (IllegalArgumentException e) {
+            System.err.printf(
+                    "Warning: Unknown currency API provider '%s'. Falling back to %s.%n",
+                    configured, ApiProvider.OPEN_EXCHANGE_RATES);
+            return ApiProvider.OPEN_EXCHANGE_RATES;
+        }
+    }
+
+    private String loadConfiguredApiKey() {
+        Properties props = loadPropertiesFile();
+        if (provider == ApiProvider.OPEN_EXCHANGE_RATES) {
+            String appId = firstNonBlank(
+                    readEnvVar(OPEN_EXCHANGE_RATES_APP_ID_KEY),
+                    readEnvVar(API_KEY_ENV_VARIABLE),
+                    props != null ? props.getProperty(OPEN_EXCHANGE_RATES_APP_ID_KEY) : null,
+                    props != null ? props.getProperty(API_KEY_ENV_VARIABLE) : null,
+                    props != null ? props.getProperty("api.key") : null);
+            return appId;
+        }
+        return firstNonBlank(
+                readEnvVar(API_KEY_ENV_VARIABLE),
+                props != null ? props.getProperty(API_KEY_ENV_VARIABLE) : null,
+                props != null ? props.getProperty("api.key") : null);
+    }
+
+    private static Properties loadPropertiesFile() {
+        Properties props = new Properties();
+        try (InputStream input = CurrencyApiService.class.getClassLoader()
+                .getResourceAsStream(CONFIG_PROPERTIES_FILENAME)) {
+            if (input != null) {
+                props.load(input);
+                return props;
             }
-            return key.trim();
+        } catch (IOException ex) {
+            System.err.println(
+                    "Error reading classpath properties file '" + CONFIG_PROPERTIES_FILENAME + "': " + ex.getMessage());
+        }
+
+        Path localConfig = Paths.get(CONFIG_PROPERTIES_FILENAME);
+        if (Files.isRegularFile(localConfig)) {
+            try (InputStream input = Files.newInputStream(localConfig)) {
+                props.load(input);
+                return props;
+            } catch (IOException ex) {
+                System.err.println(
+                        "Error reading properties file '" + CONFIG_PROPERTIES_FILENAME + "': " + ex.getMessage());
+            }
+        }
+        return null;
+    }
+
+    private static String readEnvVar(String name) {
+        try {
+            String value = System.getenv(name);
+            return (value == null || value.trim().isEmpty()) ? null : value.trim();
         } catch (SecurityException e) {
-            System.err.println("Security Error: Access denied for environment variable '" + API_KEY_ENV_VARIABLE + "'. "
+            System.err.println("Security Error: Access denied for environment variable '" + name + "'. "
                     + e.getMessage());
             return null;
         }
+    }
+
+    private static String firstNonBlank(String... candidates) {
+        for (String candidate : candidates) {
+            if (candidate != null && !candidate.isBlank()) {
+                return candidate.trim();
+            }
+        }
+        return null;
     }
 
     public Map<String, BigDecimal> fetchExchangeRates(String baseCurrency) throws ApiException {
@@ -172,7 +217,7 @@ public class CurrencyApiService {
         if (requiresApiKey() && (apiKey == null || apiKey.isBlank())) {
             throw new ApiException(
                     "API Key is missing or not configured for provider: " + provider
-                            + ". Set '" + API_KEY_ENV_VARIABLE + "' in environment or config.properties.");
+                            + ". Set '" + primaryApiKeyName() + "' in environment or config.properties.");
         }
         String requestUrl = buildRequestUrl(normalizedBaseCurrency);
         URI requestUri;
@@ -198,11 +243,14 @@ public class CurrencyApiService {
                 }
                 return freshRates;
             } else {
-                String errorMessage = String.format("API Error (%d).", statusCode);
-                if (statusCode == 401 || statusCode == 403) {
-                    errorMessage = "API Error: Invalid or unauthorized API Key.";
+                String errorDetail = extractErrorDetail(responseBody);
+                String errorMessage = (statusCode == 401 || statusCode == 403)
+                        ? "API Error: Invalid or unauthorized API Key"
+                        : String.format("API Error (%d)", statusCode);
+                if (errorDetail != null) {
+                    errorMessage += " (" + errorDetail + ")";
                 }
-                throw new ApiException(errorMessage);
+                throw new ApiException(errorMessage + ".");
             }
         } catch (IOException | InterruptedException e) {
             if (e instanceof InterruptedException) {
@@ -233,6 +281,32 @@ public class CurrencyApiService {
                 yield String.format("%slatest.json?app_id=%s&base=%s", apiBaseUrl, apiKey, encodedBaseCurrency);
             }
         };
+    }
+
+    private String extractErrorDetail(String responseBody) {
+        if (responseBody == null || responseBody.isBlank()) {
+            return null;
+        }
+        try {
+            JsonNode root = objectMapper.readTree(responseBody);
+            String errorType = root.path("error-type").asText(null);
+            if (errorType != null && !errorType.isBlank()) {
+                return errorType.trim();
+            }
+            String message = root.path("message").asText(null);
+            String description = root.path("description").asText(null);
+            if (message != null && !message.isBlank()) {
+                return (description != null && !description.isBlank())
+                        ? message.trim() + ": " + description.trim()
+                        : message.trim();
+            }
+            if (description != null && !description.isBlank()) {
+                return description.trim();
+            }
+        } catch (JsonProcessingException ignored) {
+            // Non-JSON error bodies simply omit structured detail.
+        }
+        return null;
     }
 
     private Map<String, BigDecimal> parseAndExtractRates(String jsonBody) throws ApiException {
