@@ -77,7 +77,6 @@
                                     <mainClass>io.github.himanshux19.unitconverter.UnitConverterApp</mainClass>
                                 </transformer>
                             </transformers>
-                            <minimizeJar>true</minimizeJar>
                             <filters>
                                 <filter>
                                     <artifact>*:*</artifact>
