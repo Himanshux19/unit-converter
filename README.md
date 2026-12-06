@@ -1,122 +1,109 @@
-# Unit Converter
+# Comprehensive Unit Converter
 
-A Java-based unit conversion application for length, weight, temperature, and currency conversions. The project is structured around clean model/service classes and includes both a console-based interface and a Swing-based GUI.
+A versatile command-line (or GUI) utility built with Java to perform various unit conversions, including length, weight, temperature, and real-time currency exchange rates. It also supports user-defined custom units with persistence.
 
 ## Features
 
-- Length conversions (for example meters, kilometers, miles, feet)
-- Weight conversions (for example kilograms, grams, pounds, ounces)
-- Temperature conversions (Celsius, Fahrenheit, Kelvin)
-- Currency conversions using external exchange-rate data with in-memory caching
-- Custom unit definitions (add, remove, and persist to JSON for length, weight, and currency)
-- Persistent conversion history (last 10 conversions with timestamps)
-- Console interface for interactive conversion workflows, history, and custom units
-- Swing GUI for quick conversions, history viewing, and custom unit management
-- Validation and exception handling for invalid input and unsupported conversions
-
-## Project status
-
-This project is actively being developed and organized around a reusable conversion architecture. The current codebase includes the main conversion service, unit definitions, custom exception classes, and both command-line and graphical entry points.
-
-## Tech stack
-
-- Java 17
-- Maven
-- Swing for the desktop GUI
-- HTTP-based currency API integration
-- BigDecimal-based precision for calculations
+*   **Standard Unit Conversions:**
+    *   **Length:** Meters (m), Kilometers (km), Centimeters (cm), Millimeters (mm), Miles (mi), Yards (yd), Feet (ft), Inches (in).
+    *   **Weight:** Kilograms (kg), Grams (g), Milligrams (mg), Pounds (lb), Ounces (oz).
+    *   **Temperature:** Celsius (°C), Fahrenheit (°F), Kelvin (K). (Handles conversion formulae with offsets).
+*   **Real-time Currency Conversion:**
+    *   Fetches up-to-date exchange rates from an external API (e.g., ExchangeRate-API - *mention the specific one you used if known*).
+    *   Supports common currency codes (e.g., USD, EUR, GBP, JPY, INR - *list the main ones you added*).
+*   **Custom Units:**
+    *   Define your own units based on existing standard units (e.g., define "Furlong" based on "Mile").
+    *   Custom units are saved and persist across application sessions.
+*   **Conversion History:**
+    *   Remembers the last 10 successful conversions performed.
+    *   History persists across application sessions.
+*   **User Interface:**
+    *   [*Choose ONE based on your implementation:*] Simple and interactive Console Interface.
+    *   [*Choose ONE based on your implementation:*] Basic Graphical User Interface using [Java Swing / JavaFX].
+*   **Precision:** Uses `BigDecimal` for accurate calculations, especially important for financial conversions.
+*   **Error Handling:** Provides feedback for invalid inputs, incompatible units, or API communication issues.
 
 ## Prerequisites
 
-- Java 17 or newer
-- Maven 3.9+ (recommended)
+To run this application, you only need:
 
-## Getting started
+*   **Java Runtime Environment (JRE):** Version 17 or later. (Verify this matches the Java version you used for development, specified in your `pom.xml` or `build.gradle`). You can download Java from [Oracle](https://www.oracle.com/java/technologies/downloads/) or opt for an open-source distribution like [OpenJDK](https://openjdk.java.net/).
 
-Clone the repository:
+    You can check your installed Java version by opening a terminal or command prompt and typing:
+    ```bash
+    java -version
+    ```
 
-```bash
-git clone https://github.com/himanshux19/unit-converter.git
-cd unit-converter
-```
+## How to Run
 
-Compile the project:
+1.  **Download the JAR:** Obtain the executable JAR file (e.g., `unit-converter-app-1.0.0.jar`).
+    *   *If you built it yourself:* You can find it in the `target/` directory (for Maven builds) or `build/libs/` directory (for Gradle builds) after running the build command.
+    *   *If distributing:* Mention where users can download it from (e.g., GitHub Releases page).
 
-```bash
-mvn clean compile
-```
+2.  **Open Terminal/Command Prompt:** Open your system's terminal (Linux/macOS) or command prompt (Windows).
 
-## Running the application
+3.  **Navigate to the Directory:** Use the `cd` command to go to the directory where you downloaded or located the JAR file.
+    ```bash
+    cd path/to/the/directory/containing/the/jar
+    ```
 
-### Launcher (`UnitConverterApp`)
+4.  **Run the Application:** Execute the following command, replacing `<your-jar-file-name.jar>` with the actual name of the downloaded JAR file:
+    ```bash
+    java -jar <your-jar-file-name.jar>
+    ```
+    For example:
+    ```bash
+    java -jar unit-converter-app-1.0.0.jar
+    ```
 
-Launch the GUI by default, or pass `--console` (`-c`) for the console interface:
+5.  **Follow On-Screen Instructions:** The application will start, and you can interact with it according to its UI (console prompts or GUI elements).
 
-```bash
-java -cp target/classes io.github.himanshux19.unitconverter.UnitConverterApp
-java -cp target/classes io.github.himanshux19.unitconverter.UnitConverterApp --console
-```
+## Configuration & Data Files
 
-### Console version
+This application stores user-defined data persistently on your computer:
 
-After compiling:
+*   **Custom Units:** Your custom unit definitions are saved in a file named `custom_units.json`.
+*   **Conversion History:** Your recent conversion history is saved in a file named `conversion_history.json`.
 
-```bash
-java -cp target/classes io.github.himanshux19.unitconverter.UnitConverterConsoleApp
-```
+These files are located in a hidden directory within your user home directory:
 
-### GUI version
+*   **Location:** `~/.unit-converter/`
+    *   On Windows: `C:\\Users\\YourUsername\\.unit-converter\\`
+    *   On macOS/Linux: `/Users/YourUsername/.unit-converter/` or `/home/YourUsername/.unit-converter/`
 
-```bash
-java -cp target/classes io.github.himanshux19.unitconverter.UnitConverterGUI
-```
+You can view or manually edit these JSON files if needed, but be cautious as invalid JSON might prevent the application from loading the data correctly. Deleting these files will reset your custom units or history.
 
-### Running tests
+## Building from Source (Optional)
 
-```bash
-mvn test
-```
+If you want to build the project yourself:
 
-## Example usage
+1.  **Clone the Repository:**
+    ```bash
+    git clone <repository-url>
+    cd comprehensive-unit-converter
+    ```
+2.  **Prerequisites for Building:**
+    *   Java Development Kit (JDK) version 17 or later.
+    *   [*Choose one:*] Apache Maven ([installation guide](https://maven.apache.org/install.html))
+    *   [*Choose one:*] Gradle ([installation guide](https://gradle.org/install/)) (The project includes a Gradle wrapper `./gradlew`, so you might not need a system-wide install).
+    *   (Optional) An API key for the currency conversion service, potentially set as an environment variable (mention details if applicable).
 
-The console app prompts you to:
+3.  **Build Command:**
+    *   **Maven:**
+      ```bash
+      mvn clean package
+      ```
+      (The executable JAR will be in the `target/` directory).
+    *   **Gradle:**
+      ```bash
+      ./gradlew shadowJar
+      # or possibly: ./gradlew build
+      ```
+      (The executable JAR will be in the `build/libs/` directory).
 
-1. Select a category such as LENGTH, WEIGHT, TEMPERATURE, or CURRENCY
-2. Enter a numeric value
-3. Choose the source unit
-4. Choose the target unit
-5. View the converted result
+## License (Optional)
 
-The GUI version performs the same workflow in a desktop form with dropdown selectors and a conversion button.
-
-## Repository structure
-
-```text
-src/
-  main/
-    java/
-      io/github/himanshux19/unitconverter/
-        model/            # Unit definitions and measurement types
-        service/          # Conversion and API logic
-        exception/        # Custom exceptions
-        util/             # Supporting utilities
-        UnitConverterConsoleApp.java
-        UnitConverterGUI.java
-        UnitConverterApp.java
-  test/
-    java/
-```
-
-## Notes
-
-- Currency conversion depends on the configured exchange-rate provider and network access.
-- Unit conversion logic is designed to be extensible as the project grows.
-- The application is intended to evolve toward a richer conversion experience with additional validation and UX improvements.
-
-## Roadmap
-
-- Improve conversion accuracy and validation across all unit types
-- Extend unit coverage and custom user-defined units
-- Harden currency API error handling and fallback behavior
-- Improve the GUI and make the overall experience more polished
-- Add automated tests for conversion scenarios
+[*If you want to add a license, state it here. Common choices for open source:*]
+*   This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details.
+*   This project is licensed under the Apache License 2.0 - see the [LICENSE.md](LICENSE.md) file for details.
+*   This project is provided "as is" with no license specified.
